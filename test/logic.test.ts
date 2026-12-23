@@ -243,7 +243,7 @@ test('catalog settled only after ready or error', () => {
 })
 
 
-test('the level-one menu leads with official, then the account, then favourites', () => {
+test('configured level-one shows only checked providers; unconfigured keeps first-open defaults', () => {
   assert.equal(OFFICIAL_PROVIDER_ID, 'deepseek-official')
   assert.equal(ACCOUNT_PROVIDER_ID, 'deepseek-account')
 
@@ -254,30 +254,27 @@ test('the level-one menu leads with official, then the account, then favourites'
     { id: 'empty', name: '空', models: [] },
   ]
   assert.equal(leadingProvider(catalog)?.id, 'deepseek-official')
-  assert.deepEqual(levelOneSections(catalog, []).map(view => view.id), ['deepseek-official'])
+  assert.deepEqual(levelOneSections(catalog, [], false).map(view => view.id), ['deepseek-official'])
+  assert.deepEqual(levelOneSections(catalog, [], true).map(view => view.id), [])
   assert.deepEqual(
-    levelOneSections(catalog, ['provider-a', 'deepseek-official', 'missing']).map(view => view.id),
-    ['deepseek-official', 'provider-a'],
+    levelOneSections(catalog, ['provider-a', 'deepseek-official', 'missing'], true).map(view => view.id),
+    ['provider-a', 'deepseek-official'],
   )
-  // Official loses the lead only when it has no models.
+  assert.deepEqual(levelOneSections(catalog, ['provider-a']).map(view => view.id), ['provider-a'])
   const officialEmpty: ModelProviderGroup[] = [
     { id: 'deepseek-account', name: '账户', models: [beta] },
     { id: 'deepseek-official', name: '官方', models: [] },
     { id: 'provider-a', name: '甲供应商', models: [alpha] },
   ]
-  assert.deepEqual(leadingProvider(officialEmpty)?.id, 'deepseek-account')
-  assert.deepEqual(
-    levelOneSections(officialEmpty, ['provider-a']).map(view => view.id),
-    ['deepseek-account', 'provider-a'],
-  )
-  // Neither a leading provider nor favourites: every non-empty provider, catalog order.
+  assert.equal(leadingProvider(officialEmpty)?.id, 'deepseek-account')
+  assert.deepEqual(levelOneSections(officialEmpty, ['provider-a']).map(view => view.id), ['provider-a'])
   const ordinary: ModelProviderGroup[] = [
     { id: 'empty', name: '空', models: [] },
     { id: 'provider-b', name: '乙供应商', models: [beta] },
     { id: 'provider-a', name: '甲供应商', models: [alpha] },
   ]
   assert.equal(leadingProvider(ordinary), undefined)
-  assert.deepEqual(levelOneSections(ordinary, []).map(view => view.id), ['provider-b', 'provider-a'])
+  assert.deepEqual(levelOneSections(ordinary, [], false).map(view => view.id), ['provider-b', 'provider-a'])
 })
 
 test('the more-models search covers every provider, not only favourites', () => {

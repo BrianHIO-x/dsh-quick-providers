@@ -1,3 +1,13 @@
+# 0.3.5 验证记录
+
+- 修复 `levelOneSections` 无视勾选强制 `append(leadingProvider(groups))`（DeepSeek API 取消勾选仍置顶出现），以及勾选为空时回退显示全部供应商的问题。
+- 新增 `hasSavedPreferences` 语义（默认 `favorites.length > 0`；ModelSeat 结合 localStorage 键存在与否及本次会话内的勾选/清空操作维护）：已配置时严格只输出 `favorites` 中的非空供应商，清空后显示「未勾选快捷供应商，可通过下方「更多模型」添加」，从未保存过的全新安装保留原默认首屏。
+- 类型检查、24 项单测、39 项浏览器测试全部通过。已通过 `plugin_manager` 在当前 profile 重新加载（`application: applied`）。
+- 活动桌面窗口实测：localStorage 偏好为 `favorites: ["aiapi","workbuddy"]`，打开第一屏实际分组为 `["ChatGPT","WorkBuddy"]`，未勾选的 DeepSeek API 不再出现。菜单恢复关闭，临时 9229 调试端口已关闭确认。
+- 安装包：`release/dsh-quick-providers-0.3.5.tgz`，31398 字节，SHA256 `125f716a4a43910cd967c12206c0e494bc28fe034fa6da0d9718feb5d9df9c94`。
+
+---
+
 # 0.3.4 验证记录
 
 - 修复 Team 开启时副文案变长，在 `width: max-content` 卡片中撑宽 UI 的问题。

@@ -1,16 +1,10 @@
 /**
  * Level-one model sections for the composer seat's compact menu.
  *
- * The first screen must always offer a model, even before the reader has
- * favourited anything. Following the Claude-style picker, the DeepSeek
- * providers lead — official first, the account provider second — then the
- * reader's favourite providers in preference order. Only when neither a
- * leading provider nor any favourite has models does the menu fall back to the
- * whole non-empty catalog.
- *
- * The two provider ids are the ones the native model-selection entry ships
- * (ui-model-selection/src/client/provider-order.ts); every other group is an
- * ordinary provider whose name comes from the catalog.
+ * Once the reader has configured favourites (including an explicitly cleared
+ * list), only checked providers are shown — an unchecked provider is never
+ * force-inserted. Before any preference is saved (fresh install), show a usable
+ * first screen: leading provider first, otherwise every non-empty provider.
  */
 import type { ModelProviderGroup } from '@deepseek-ai/dsh-api-session-controller/types'
 import type { ProviderView } from './logic.ts'
@@ -38,16 +32,18 @@ function view(group: ModelProviderGroup): ProviderView {
 }
 
 /**
- * Build the level-one sections.
+ * Build the level-one sections from the reader's checked providers.
  *
  * @param groups - loaded catalog groups.
- * @param favorites - favourite provider ids in preference order.
- * @returns the leading provider, then favourites with models; the whole
- *   non-empty catalog when that would otherwise be empty.
+ * @param favorites - checked provider ids in preference order.
+ * @param hasSavedPreferences - whether a preference document was saved (an
+ *   empty list then means "none checked", never "show everything").
+ * @returns sections strictly matching checked providers once configured.
  */
 export function levelOneSections(
   groups: readonly ModelProviderGroup[],
   favorites: readonly string[],
+  hasSavedPreferences = favorites.length > 0,
 ): ProviderView[] {
   const byId = new Map(groups.map(group => [group.id, group]))
   const sections: ProviderView[] = []
@@ -57,6 +53,10 @@ export function levelOneSections(
     seen.add(group.id)
     sections.push(view(group))
   }
+  if (hasSavedPreferences) {
+    for (const id of favorites) append(byId.get(id))
+    return sections
+  }
   append(leadingProvider(groups))
   for (const id of favorites) append(byId.get(id))
   if (sections.length === 0) {
@@ -64,3 +64,4 @@ export function levelOneSections(
   }
   return sections
 }
+

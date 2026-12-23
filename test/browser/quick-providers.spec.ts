@@ -238,14 +238,35 @@ test('the first open has selectable models even with no favourites, official pro
   expect(rect!.y + rect!.height).toBeLessThan(seat!.y)
 })
 
-test('the account provider leads when official has no models; favourites follow it', async ({ page }) => {
+test('first screen never force-inserts unselected official or account providers', async ({ page }) => {
   const withoutOfficial = (groups() as Array<Record<string, unknown>>).filter(group => group['id'] !== 'deepseek-official')
   await setup(page, { groups: withoutOfficial, current: { provider: 'deepseek-account', model: 'account-flash' }, favorites: ['provider-a'] })
   await page.locator('.dsh-qp-model-btn').click()
   const names = page.locator('.dsh-qp-model-pop .dsh-qp-group-name')
-  await expect(names).toHaveCount(2)
-  await expect(names.nth(0)).toHaveText('DeepSeek 账户')
-  await expect(names.nth(1)).toHaveText('示例供应商')
+  await expect(names).toHaveCount(1)
+  await expect(names.nth(0)).toHaveText('示例供应商')
+})
+
+test('manage checkboxes strictly control level-one including clearing and re-adding', async ({ page }) => {
+  await page.setViewportSize({ width: 420, height: 760 })
+  await setup(page, { groups: groups(), current: CURRENT, favorites: ['provider-a', 'deepseek-official'] })
+  await page.locator('.dsh-qp-model-btn').click()
+  const card = page.locator('.dsh-qp-model-pop')
+  await expect(card.locator('.dsh-qp-group-name')).toHaveCount(2)
+  await card.locator('.dsh-qp-more', { hasText: '更多模型' }).click()
+  await card.locator('.dsh-qp-more', { hasText: '管理快捷供应商' }).click()
+  while (await card.locator('.dsh-qp-manage-row[aria-pressed="true"]').count() > 0) {
+    await card.locator('.dsh-qp-manage-row[aria-pressed="true"]').first().click()
+  }
+  await card.locator('.dsh-qp-back').first().click()
+  await expect(card.locator('.dsh-qp-group-name')).toHaveCount(0)
+  await expect(card).toContainText('未勾选快捷供应商')
+  await card.locator('.dsh-qp-more', { hasText: '更多模型' }).click()
+  await card.locator('.dsh-qp-more', { hasText: '管理快捷供应商' }).click()
+  await card.locator('.dsh-qp-manage-row', { hasText: '示例供应商' }).click()
+  await card.locator('.dsh-qp-back').first().click()
+  await expect(card.locator('.dsh-qp-group-name')).toHaveCount(1)
+  await expect(card.locator('.dsh-qp-group-name').first()).toHaveText('示例供应商')
 })
 
 test('hover opens after the intent delay, click opens immediately, outside and Escape close', async ({ page }) => {

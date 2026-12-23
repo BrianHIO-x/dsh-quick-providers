@@ -35,7 +35,7 @@ import {
   sameRoute, searchAllGroups, selectionEquals, selectionForEffort, selectionForModel,
   toggleFavorite,
 } from './logic.ts'
-import { EMPTY_PREFERENCES, type Preferences } from './preferences.ts'
+import { EMPTY_PREFERENCES, PREFERENCES_KEY, type Preferences } from './preferences.ts'
 import type { ModelSeatInjected } from './types.ts'
 
 type ModelSeatProps = PropsRuntime<'conversation.input.model'> & InjectFace<ModelSeatInjected>
@@ -167,6 +167,7 @@ export function ModelSeat(props: ModelSeatProps): JSX.Element | null {
   const [openBy, setOpenBy] = useState<'hover' | 'click'>('click')
   const [query, setQuery] = useState('')
   const [prefs, setPrefs] = useState<Preferences>(EMPTY_PREFERENCES)
+  const [prefsConfigured, setPrefsConfigured] = useState(false)
   const [prefsReady, setPrefsReady] = useState(false)
   const [notice, setNotice] = useState<string | null>(null)
   const [selectionError, setSelectionError] = useState<string | null>(null)
@@ -219,8 +220,8 @@ export function ModelSeat(props: ModelSeatProps): JSX.Element | null {
       + currentLadder.steps.map(step => step.id ?? '\u0001').join('\u0000')
   const hasReasoning = currentInfo !== undefined && currentInfo.model.reasoning !== undefined
   const levelOne = useMemo(
-    () => levelOneSections(state.groups, prefs.favorites),
-    [state.groups, prefs.favorites],
+    () => levelOneSections(state.groups, prefs.favorites, prefsConfigured || prefs.favorites.length > 0),
+    [state.groups, prefs.favorites, prefsConfigured],
   )
   const searchResults = useMemo(() => searchAllGroups(state.groups, query), [state.groups, query])
   const manageRows = useMemo(
@@ -275,6 +276,9 @@ export function ModelSeat(props: ModelSeatProps): JSX.Element | null {
     const result = preferences.load()
     if (!aliveRef.current) return
     setPrefs(result.preferences)
+    let hasStored = false
+    try { hasStored = window.localStorage.getItem(PREFERENCES_KEY) !== null } catch { hasStored = false }
+    setPrefsConfigured(hasStored || result.preferences.favorites.length > 0 || result.issue === 'corrupt')
     setPrefsReady(true)
     if (result.issue === 'corrupt') setNotice('本地偏好数据已损坏，已重置为空。')
     else if (result.issue === 'unavailable') setNotice('无法读取本地偏好，本次选择仅在当前页面有效。')
@@ -485,6 +489,7 @@ export function ModelSeat(props: ModelSeatProps): JSX.Element | null {
   if (!available) return null
 
   const updateFavorites = (favorites: readonly string[]): void => {
+    setPrefsConfigured(true)
     const next: Preferences = { version: 1, favorites: [...favorites] }
     setPrefs(next)
     try {
@@ -689,7 +694,7 @@ export function ModelSeat(props: ModelSeatProps): JSX.Element | null {
           </div>
         ))}
         {settled && levelOne.length === 0 && state.status !== 'error' && (
-          <div className="dsh-qp-state">暂无可选模型</div>
+          <div className="dsh-qp-state">{(prefsConfigured || prefs.favorites.length > 0) ? '未勾选快捷供应商，可通过下方「更多模型」添加' : '暂无可选模型'}</div>
         )}
       </div>
       {teamState !== null && (
