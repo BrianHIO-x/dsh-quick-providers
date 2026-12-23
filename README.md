@@ -1,4 +1,6 @@
-# dsh-quick-providers 0.3.2
+# dsh-quick-providers 0.3.3
+
+0.3.3：按使用反馈移除模型名下方的简介文字，模型行恢复 27px 紧凑单行，不再请求外部公开模型目录。「多智能体协作」改为真正的滑钮开关：去掉误导性的右箭头，点击立即滑钮切换并带紫色高亮与脉冲反馈，乐观状态即时响应、失败回滚，开启状态行底色常驻淡紫。
 
 0.3.2：根治在 DSH 0.3 中模型菜单仍显示原生控件的问题。原因为可选 Team Remote 使用了 `ctx.remote.agentTeams` 访问，在未单独声明 `remote.agentTeams` 依赖时触发 Cordis 命名空间权限异常，导致座位 entry 被宿主标记 abdicated 并回退到原生菜单。现改用非声明式 `ctx.get('remote.agentTeams')` 可选查询，并新增模拟 Cordis 命名空间权限代理的回归测试。
 
@@ -46,8 +48,7 @@
 ### 模型卡
 
 - 锚定共享座位的右边缘，向上展开，间距 6px；内容高度自适应，超长时内部滚动。
-- 宽度 248px 起、上限 360px；有简介的模型行高 34px，简介单行显示，超长时省略，悬停可读完整内容；无可靠简介的模型行高 27px。
-- 公开简介只在打开模型菜单且供应商有缺失时获取。匿名下载完整公开目录，在页面内缓存并匹配；不提交自定义模型名、ID、密钥或会话数据。保留来源语种。
+- 宽度 248px 起、上限 360px；模型行固定 27px 紧凑单行，只显示模型名与选中/加载标记（不显示模型简介，也不请求外部简介目录）。
 - 13px 模型名、11px 描述、11px 分组标题；选中项右侧对勾；分组之间有细分隔线。
 - 底部一行“更多模型 >”。
 - 没有“快捷供应商”大标题、没有闪电图标、没有巨大空态、没有当前模型内嵌卡、没有底部提示语。
@@ -113,7 +114,7 @@
 
 ### 预构建 tarball
 
-    dsh plugin --profile <profile> add ./release/dsh-quick-providers-0.3.2.tgz
+    dsh plugin --profile <profile> add ./release/dsh-quick-providers-0.3.3.tgz
 
 请使用当前 Desktop 自带的 dsh 命令及对应 profile；不要用另一份全局 dsh 管理 Desktop 的 profile。
 0.1.0、0.1.1 与 0.2.0 的 tarball 仍保留在 release/。
@@ -191,13 +192,13 @@
 
 ## 打包产物
 
-    release/dsh-quick-providers-0.3.2.tgz
-    release/dsh-quick-providers-0.3.2.tgz.sha256
+    release/dsh-quick-providers-0.3.3.tgz
+    release/dsh-quick-providers-0.3.3.tgz.sha256
 
 tarball 只包含 lib/、cordis.patch.yml、README.md、LICENSE 与 package.json；
 src/、test/、scripts/、tools/ 不进入发布包。校验：
 
-    certutil -hashfile release/dsh-quick-providers-0.3.2.tgz SHA256
+    certutil -hashfile release/dsh-quick-providers-0.3.3.tgz SHA256
 
 ## 已知限制
 

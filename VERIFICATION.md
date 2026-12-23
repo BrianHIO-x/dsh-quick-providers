@@ -1,3 +1,19 @@
+# 0.3.3 验证记录
+
+## 最终验证结果
+
+- 类型检查、24 项逻辑/存储单测、38 项浏览器测试全部通过（含单行 27px、两个菜单无简介、零外部目录请求、Team 滑钮开关状态/滑钮位移/脉冲与 reduced-motion 可辨识性）。
+- 活动 Desktop 真实窗口 DOM 验证：`modelRowDescCount: 0`、`rowHeights: [27,27,27,27]`、`teamSwitchCount: 1`、`chevronCount: 0`，菜单验证后恢复关闭；临时 9229 调试端口已确认关闭。
+- 安装包：`release/dsh-quick-providers-0.3.3.tgz`，30952 字节，SHA256 `17415f44e9af25e3923b332503991c665f748f7d818d1b1e658b50aba32283ba`。
+
+
+- 按用户要求移除模型名下方的简介文字：ModelRow 只渲染模型名与选中/加载标记，恢复 27px 紧凑单行。
+- 删除 `src/client/modelDescriptions.ts` 及公开目录拉取逻辑，打开模型菜单不再发起 OpenRouter 请求。「多智能体协作」开关行保留。
+- 测试更新为验证两个菜单均无 `.dsh-qp-row-desc`、行高 27px、无公开目录请求。
+- Team 行改为滑钮开关（38×22px 轨道 + 16px 滑钮），点击乐观切换并触发滑钮弹性位移、紫色轨道发光与 520ms 脉冲；开启时行底色与标题色同步高亮，去掉 `>` 导航箭头。覆盖乐观切换、轨道/滑钮状态、reduced-motion 下状态仍可辨识的测试。
+
+---
+
 # 0.3.2 验证记录
 
 ## 根因（已在活动 Desktop 窗口实测定位）

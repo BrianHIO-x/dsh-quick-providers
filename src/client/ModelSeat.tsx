@@ -29,7 +29,6 @@ import type { InjectFace, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots'
 import { EffortSlider } from './EffortSlider.tsx'
 import { effortLadder, isTopEffort } from './effortLadder.ts'
 import { levelOneSections } from './levelOne.ts'
-import { loadPublicModelIntros, lookupPublicIntro, modelIntro, type PublicModelIntros } from './modelDescriptions.ts'
 import {
   catalogSettled, effortLabel, effectiveEffort, findModel,
   manageProviders, mergeFavorites, providerDisplayName,
@@ -104,20 +103,17 @@ function Spinner(): JSX.Element {
 }
 
 /**
- * One catalog row: name, catalog-derived description, and the selected/pending mark.
- * @param props - row data and callbacks.
- * @returns the button row.
+ * One compact single-line catalog row: name and the selected/pending mark.
  */
 function ModelRow(props: {
   readonly groupId: string
-  readonly description: string | undefined
   readonly model: ModelCatalogModel
   readonly selected: boolean
   readonly pending: boolean
   readonly disabled: boolean
   readonly onPick: (groupId: string, model: ModelCatalogModel) => void
 }): JSX.Element {
-  const { groupId, model, description, selected, pending, disabled, onPick } = props
+  const { groupId, model, selected, pending, disabled, onPick } = props
   return (
     <button
       type="button"
@@ -127,13 +123,11 @@ function ModelRow(props: {
       data-selected={selected ? 'true' : undefined}
       data-qp-autofocus={selected ? 'true' : undefined}
       disabled={disabled}
-      data-desc={description === undefined ? undefined : 'true'}
-      title={description ?? model.name}
+      title={model.name}
       onClick={() => { onPick(groupId, model) }}
     >
       <span className="dsh-qp-row-main">
         <span className="dsh-qp-row-name">{model.name}</span>
-        {description === undefined ? null : <span className="dsh-qp-row-desc">{description}</span>}
       </span>
       <span className="dsh-qp-row-tail" data-pending={pending ? 'true' : undefined}>
         {pending ? <Spinner /> : selected ? <CheckMark /> : null}
@@ -169,7 +163,6 @@ export function ModelSeat(props: ModelSeatProps): JSX.Element | null {
   )
 
   const [panel, setPanel] = useState<Panel | null>(null)
-  const [publicIntros, setPublicIntros] = useState<PublicModelIntros>()
   const [pane, setPane] = useState<Pane>('level-one')
   const [openBy, setOpenBy] = useState<'hover' | 'click'>('click')
   const [query, setQuery] = useState('')
@@ -183,6 +176,8 @@ export function ModelSeat(props: ModelSeatProps): JSX.Element | null {
   const [sideGeometry, setSideGeometry] = useState<SideGeometry | null>(null)
   const [dragging, setDragging] = useState(false)
   const [teamSaving, setTeamSaving] = useState(false)
+  const [optimisticTeam, setOptimisticTeam] = useState<boolean | null>(null)
+  const [teamPulse, setTeamPulse] = useState(0)
 
   const boxRef = useRef<HTMLSpanElement | null>(null)
   const modelTriggerRef = useRef<HTMLButtonElement | null>(null)
@@ -228,23 +223,6 @@ export function ModelSeat(props: ModelSeatProps): JSX.Element | null {
     [state.groups, prefs.favorites],
   )
   const searchResults = useMemo(() => searchAllGroups(state.groups, query), [state.groups, query])
-  const vendorIntros = useMemo(() => {
-    const intros = new Map<ModelCatalogModel, string>()
-    for (const group of state.groups) {
-      for (const model of group.models) {
-        const intro = modelIntro(model.description)
-        if (intro !== undefined) intros.set(model, intro)
-      }
-    }
-    return intros
-  }, [state.groups])
-  const needsPublicIntros = state.groups.some(group => group.models.some(model => !vendorIntros.has(model)))
-  useEffect(() => {
-    if (panel !== 'model' || !needsPublicIntros || !available) return
-    let active = true
-    void loadPublicModelIntros().then(index => { if (active) setPublicIntros(index) })
-    return () => { active = false }
-  }, [panel, needsPublicIntros, available])
   const manageRows = useMemo(
     () => manageProviders(state, prefs.favorites),
     [state.groups, state.failures, prefs.favorites],
@@ -365,7 +343,7 @@ export function ModelSeat(props: ModelSeatProps): JSX.Element | null {
       top,
       maxHeight: Math.max(0, window.innerHeight - top - margin),
     })
-  }, [panel, narrow, pane, geometry, levelOne, searchResults, manageRows, publicIntros])
+  }, [panel, narrow, pane, geometry, levelOne, searchResults, manageRows])
 
   const closePanel = useCallback((restoreFocus: boolean): void => {
     clearTimers()
@@ -528,13 +506,27 @@ export function ModelSeat(props: ModelSeatProps): JSX.Element | null {
     ))
   }
 
+  const displayedTeamOn = optimisticTeam ?? (teamState?.enabled ?? false)
+  useEffect(() => {
+    if (optimisticTeam !== null && teamState?.enabled === optimisticTeam) setOptimisticTeam(null)
+  }, [teamState, optimisticTeam])
+
   const toggleTeam = async (): Promise<void> => {
     if (team === undefined || teamState === null || blocked || teamSaving) return
+    const next = !teamState.enabled
+    setOptimisticTeam(next)
+    setTeamPulse(count => count + 1)
     setTeamSaving(true)
     setSelectionError(null)
     try {
-      const result = await team.select(!teamState.enabled)
-      if (result !== undefined && !result.ok) setSelectionError('多智能体协作切换失败：' + result.error.message)
+      const result = await team.select(next)
+      if (result !== undefined && !result.ok) {
+        setOptimisticTeam(null)
+        setSelectionError('多智能体协作切换失败：' + result.error.message)
+      }
+    } catch (error) {
+      setOptimisticTeam(null)
+      setSelectionError('多智能体协作切换失败：' + (error instanceof Error ? error.message : String(error)))
     } finally {
       setTeamSaving(false)
     }
@@ -645,7 +637,6 @@ export function ModelSeat(props: ModelSeatProps): JSX.Element | null {
     <ModelRow
       key={key}
       groupId={groupId}
-      description={vendorIntros.get(model) ?? lookupPublicIntro(publicIntros, model.id, model.name)}
       model={model}
       selected={sameRoute(state.current, groupId, model.id)}
       pending={state.pending !== null
@@ -706,17 +697,21 @@ export function ModelSeat(props: ModelSeatProps): JSX.Element | null {
           type="button"
           className="dsh-qp-team-row"
           role="switch"
-          aria-checked={teamState.enabled}
+          aria-checked={displayedTeamOn}
           aria-label="多智能体协作"
-          disabled={blocked || teamSaving}
+          aria-busy={teamSaving || undefined}
+          data-on={displayedTeamOn ? 'true' : 'false'}
+          data-pending={teamSaving ? 'true' : undefined}
+          disabled={blocked || (teamSaving && optimisticTeam === null)}
           onClick={() => { void toggleTeam() }}
         >
           <span className="dsh-qp-row-main">
             <span className="dsh-qp-row-name">多智能体协作</span>
-            <span className="dsh-qp-row-desc">通过共享任务板协调多个智能体，适合复杂任务</span>
+            <span className="dsh-qp-row-desc">{displayedTeamOn ? '已开启智能体团队，可分工协作共享任务' : '开启后多个智能体可分工协作共享任务'}</span>
           </span>
-          <span className="dsh-qp-team-state">{teamSaving ? '保存中…' : teamState.enabled ? '开启' : '关闭'}</span>
-          <span className="dsh-qp-team-chevron"><ChevronRight /></span>
+          <span key={teamPulse} className="dsh-qp-team-switch" data-on={displayedTeamOn ? 'true' : 'false'} data-pulse={teamPulse > 0 ? 'true' : undefined} aria-hidden="true">
+            <span className="dsh-qp-team-knob" />
+          </span>
         </button>
       )}
       <div className="dsh-qp-divider" role="separator" />

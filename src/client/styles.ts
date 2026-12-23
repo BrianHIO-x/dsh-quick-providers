@@ -3,7 +3,7 @@
  *
  * The visual language follows dsh-claude-style's model/effort pickers (MIT,
  * see LICENSE): a 28px shared box of two bare hit areas, compact cards that
- * grow upward from the box's right edge, 34px rows with sourced descriptions,
+ * grow upward from the box's right edge, compact 27px model rows,
  * and a chunky 26px effort groove with a white travelling knob whose top rung
  * swaps the fill for the accent dot matrix. Card surfaces, borders and apex
  * text use opaque theme-specific colours; host menu tokens may be translucent.
@@ -228,10 +228,6 @@ export const QUICK_PROVIDERS_CSS = String.raw`
   cursor: pointer;
 }
 
-.dsh-qp-row[data-desc='true'] {
-  min-height: 34px;
-}
-
 .dsh-qp-row-main {
   display: flex;
   flex-direction: column;
@@ -332,22 +328,40 @@ export const QUICK_PROVIDERS_CSS = String.raw`
   appearance: none;
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   width: 100%;
-  min-height: 34px;
+  min-height: 40px;
   margin: 2px 0 0;
-  padding: 3px 8px;
+  padding: 5px 8px;
   border: 0;
-  border-radius: 6px;
+  border-radius: 8px;
   background: transparent;
   color: inherit;
   font: inherit;
   text-align: left;
   cursor: pointer;
+  transition: background-color 200ms ease, box-shadow 200ms ease;
+}
+
+.dsh-qp-team-row[data-on='true'] {
+  background: rgba(139, 110, 240, 0.13);
+}
+
+[data-ds-dark-theme] .dsh-qp-team-row[data-on='true'] .dsh-qp-row-name {
+  color: #c8b6ff;
+}
+
+.dsh-qp-team-row[data-on='false'] .dsh-qp-row-name {
+  color: var(--qp-label);
 }
 
 @media (hover: hover) {
-  .dsh-qp-team-row:hover:not(:disabled) { background: var(--qp-hover); }
+  .dsh-qp-team-row:hover:not(:disabled) {
+    background: var(--qp-hover);
+  }
+  .dsh-qp-team-row[data-on='true']:hover:not(:disabled) {
+    background: rgba(139, 110, 240, 0.2);
+  }
 }
 
 .dsh-qp-team-row:focus-visible {
@@ -356,20 +370,63 @@ export const QUICK_PROVIDERS_CSS = String.raw`
 }
 
 .dsh-qp-team-row:disabled {
-  opacity: 0.6;
+  opacity: 0.65;
   cursor: default;
 }
 
-.dsh-qp-team-state {
+.dsh-qp-team-switch {
+  position: relative;
   flex: none;
-  color: var(--qp-label-2);
-  font-size: 11px;
+  box-sizing: border-box;
+  width: 38px;
+  height: 22px;
+  border-radius: 999px;
+  background: #565861;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  transition: background-color 200ms ease, border-color 200ms ease, box-shadow 200ms ease;
 }
 
-.dsh-qp-team-chevron {
-  flex: none;
-  display: inline-flex;
-  color: var(--qp-caption);
+.dsh-qp-team-switch[data-on='true'] {
+  background: #8b6ef0;
+  border-color: #a894ff;
+  box-shadow: 0 0 12px rgba(139, 110, 240, 0.55);
+}
+
+.dsh-qp-team-knob {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+  transform: translateX(0);
+  transition: transform 260ms cubic-bezier(0.34, 1.45, 0.64, 1);
+}
+
+.dsh-qp-team-switch[data-on='true'] .dsh-qp-team-knob {
+  transform: translateX(16px);
+}
+
+.dsh-qp-team-switch[data-pulse='true'] {
+  animation: dsh-qp-team-flash 520ms ease-out;
+}
+
+@keyframes dsh-qp-team-flash {
+  0% { box-shadow: 0 0 0 0 rgba(139, 110, 240, 0.75), 0 0 14px rgba(139, 110, 240, 0.6); }
+  100% { box-shadow: 0 0 0 10px rgba(139, 110, 240, 0), 0 0 12px rgba(139, 110, 240, 0.45); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dsh-qp-team-row,
+  .dsh-qp-team-switch,
+  .dsh-qp-team-knob {
+    transition: none;
+  }
+  .dsh-qp-team-switch[data-pulse='true'] {
+    animation: none;
+  }
 }
 
 .dsh-qp-state {

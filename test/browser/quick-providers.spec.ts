@@ -92,58 +92,24 @@ async function saveCalls(page: Page): Promise<unknown[]> {
   }).__QP_TEST__.getSaveCalls())
 }
 
-test('both menus show sourced sentences, including for models added to a live catalog', async ({ page }) => {
-  await setup(page, { groups: groups(), current: CURRENT })
-  const routeUrl: string[] = []
-  await page.route(PUBLIC_CATALOG, async route => {
-    routeUrl.push(route.request().url())
-    await route.fulfill({ json: { data: [
-      { id: 'public/deepseek-chat', description: 'This must not override the supplier.' },
-      { id: 'vendor/short-3', description: 'This model belongs to a new series. It is designed for advanced reasoning, coding,...' },
-      { id: 'vendor/deepseek-reasoner', description: 'It has a mixture-of-experts architecture. It is designed for difficult reasoning and planning. This sentence should not show.' },
-      { id: 'vendor/new-6.2', canonical_slug: 'vendor/new-6.2-20260101', description: '擅长从截图读出信息，适合分析图文混排的资料。还有下一句，不应显示。' },
-      { id: 'one/ambiguous-2', description: 'Good at coding.' },
-      { id: 'two/ambiguous-2', description: 'Good at coding.' },
-    ] } })
+test('both menus omit model descriptions and make no public catalog requests', async ({ page }) => {
+  let publicRequests = 0
+  page.on('request', request => {
+    if (request.url() === PUBLIC_CATALOG) publicRequests += 1
   })
+  await setup(page, { groups: groups(), current: CURRENT })
   await page.locator('.dsh-qp-model-btn').click()
   await page.locator('.dsh-qp-more').click()
-  const panels = ['.dsh-qp-model-pop', '.dsh-qp-side-pop']
-  for (const panel of panels) {
+  await page.waitForTimeout(300)
+  for (const panel of ['.dsh-qp-model-pop', '.dsh-qp-side-pop']) {
     const rows = page.locator(panel + ' .dsh-qp-row')
-    await expect(rows.filter({ hasText: 'DeepSeek Chat' }).locator('.dsh-qp-row-desc')).toHaveText('通用对话模型')
-    await expect(rows.filter({ hasText: 'DeepSeek Reasoner' }).locator('.dsh-qp-row-desc')).toHaveText('It is designed for difficult reasoning and planning.')
+    await expect(rows.first()).toBeVisible()
+    await expect(rows.locator('.dsh-qp-row-desc')).toHaveCount(0)
+    for (const row of await rows.all()) {
+      expect(Math.round((await row.boundingBox())!.height)).toBe(27)
+    }
   }
-  await page.evaluate(() => (window as unknown as { __QP_TEST__: { setDirectory: (patch: unknown) => void } }).__QP_TEST__.setDirectory({
-    groups: [{ id: 'deepseek-official', name: '测试供应商', models: [
-      { id: 'custom-port', name: 'New 6.2', description: '  ' },
-      { id: 'private-id', name: '我的自定义别名' },
-      { id: 'short-3', name: '截断过的公开简介' },
-      { id: 'ambiguous-2', name: 'Ambiguous 2' },
-      { id: 'vendor/new-6.2-20260101', name: '有公开标准 ID 的别名' },
-    ] }],
-  }))
-  for (const panel of panels) {
-    const rows = page.locator(panel + ' .dsh-qp-row')
-    await expect(rows).toHaveCount(5)
-    await expect(rows.nth(0).locator('.dsh-qp-row-desc')).toHaveText('擅长从截图读出信息，适合分析图文混排的资料。')
-    await expect(rows.nth(1).locator('.dsh-qp-row-desc')).toHaveCount(0)
-    await expect(rows.nth(2).locator('.dsh-qp-row-desc')).toHaveText('It is designed for advanced reasoning and coding.')
-    await expect(rows.nth(3).locator('.dsh-qp-row-desc')).toHaveCount(0)
-    await expect(rows.nth(4).locator('.dsh-qp-row-desc')).toHaveText('擅长从截图读出信息，适合分析图文混排的资料。')
-  }
-  expect(routeUrl).toEqual([PUBLIC_CATALOG])
-})
-
-test('a failed public listing does not block choosing a model or show a fake introduction', async ({ page }) => {
-  await setup(page, { groups: groups(), current: CURRENT })
-  await page.route(PUBLIC_CATALOG, route => route.abort('failed'))
-  await page.locator('.dsh-qp-model-btn').click()
-  const card = page.locator('.dsh-qp-model-pop')
-  const missing = card.locator('.dsh-qp-row', { hasText: 'DeepSeek Reasoner' })
-  await expect(missing.locator('.dsh-qp-row-desc')).toHaveCount(0)
-  await card.locator('.dsh-qp-row', { hasText: 'DeepSeek Chat' }).click()
-  await expect.poll(async () => (await selectCalls(page)).length).toBe(1)
+  expect(publicRequests).toBe(0)
 })
 
 test('shows and toggles the official multi-agent Team mode when its projection exists', async ({ page }) => {
@@ -152,9 +118,18 @@ test('shows and toggles the official multi-agent Team mode when its projection e
   const team = page.locator('.dsh-qp-team-row')
   await expect(team).toHaveAttribute('aria-checked', 'false')
   await expect(team).toContainText('多智能体协作')
+  await expect(team.locator('.dsh-qp-team-switch')).toHaveAttribute('data-on', 'false')
   await team.click()
+  // Optimistic feedback applies before async projection settle.
   await expect(team).toHaveAttribute('aria-checked', 'true')
-  await expect(team).toContainText('开启')
+  await expect(team.locator('.dsh-qp-team-switch')).toHaveAttribute('data-on', 'true')
+  await expect(team.locator('.dsh-qp-team-switch')).toHaveAttribute('data-pulse', 'true')
+  await expect(team.locator('.dsh-qp-team-chevron')).toHaveCount(0)
+  await expect.poll(async () => team.locator('.dsh-qp-team-knob').evaluate(el => getComputedStyle(el).transform)).not.toBe('none')
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await team.click()
+  await expect(team).toHaveAttribute('aria-checked', 'false')
+  await expect(team.locator('.dsh-qp-team-switch')).toHaveAttribute('data-on', 'false')
 })
 
 test('resolves optional Team Remote under Cordis namespace access checks and wins the slot', async ({ page }) => {
@@ -290,24 +265,16 @@ test('hover opens after the intent delay, click opens immediately, outside and E
   await expect(card).toHaveCount(0)
 })
 
-test('sourced introductions use compact two-line rows and unknown models stay one-line', async ({ page }) => {
+test('model rows stay compact 27px even when catalog provides descriptions', async ({ page }) => {
   await setup(page, { groups: groups(), current: CURRENT, favorites: [] })
   await page.locator('.dsh-qp-model-btn').click()
-  const described = page.locator('.dsh-qp-row', { hasText: '通用对话模型' })
-  const fallback = page.locator('.dsh-qp-row', { hasText: 'DeepSeek Reasoner' })
-  expect((await described.boundingBox())?.height).toBe(34)
-  expect((await fallback.boundingBox())?.height).toBe(27)
-  const fonts = await page.evaluate(() => {
-    const group = document.querySelector('.dsh-qp-group-name')
-    const name = document.querySelector('.dsh-qp-row-name')
-    const desc = document.querySelector('.dsh-qp-row-desc')
-    return {
-      group: group === null ? '' : getComputedStyle(group).fontSize,
-      name: name === null ? '' : getComputedStyle(name).fontSize,
-      desc: desc === null ? '' : getComputedStyle(desc).fontSize,
-    }
-  })
-  expect(fonts).toEqual({ group: '11px', name: '13px', desc: '11px' })
+  const rows = page.locator('.dsh-qp-model-pop .dsh-qp-row')
+  await expect(rows.first()).toBeVisible()
+  expect(await rows.count()).toBeGreaterThanOrEqual(2)
+  await expect(rows.locator('.dsh-qp-row-desc')).toHaveCount(0)
+  for (const row of await rows.all()) {
+    expect(Math.round((await row.boundingBox())!.height)).toBe(27)
+  }
 })
 
 test('choosing a model submits once and closes; the same selection sends no request', async ({ page }) => {
