@@ -1,0 +1,6 @@
+# dsh-quick-providers bundle layer: one ordinary plugin row.
+# Row order carries no activation semantics; Cordis waits for the services
+# declared by the client half.
+- insert:
+    - id: quick-providers
+      name: dsh-quick-providers

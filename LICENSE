@@ -1,0 +1,72 @@
+MIT License
+
+Copyright (c) 2026 dsh-quick-providers contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+---
+
+Third-party notice
+
+Parts of this project adapt the composer model seat, compact model menu,
+effort picker and effort slider from dsh-claude-style
+(https://github.com/Nwflower/dsh-claude-style), commit
+d9feb535c1ee2b811af7e35562a934ae2b59b1c9, Copyright (c) 2026 Nwflower, MIT.
+
+Adapted portions:
+- src/client/levelOne.ts — the level-one provider ordering (official first,
+  then the account provider, then favourites).
+- src/client/ModelSeat.tsx and src/client/styles.ts — the 28px shared seat box,
+  the compact model card and the "more models" side card, and the effort card's
+  layout and visual tokens.
+- src/client/EffortSlider.tsx — the effort slider's visual language (26px
+  groove, 16x30 white knob, tick dots, accent dot-matrix apex).
+- src/client/EffortMatrix.tsx — five-row pixel geometry, independent twinkle,
+  clustered right-to-left flow and staggered arrival, adapted from effort/matrix-field.ts
+  and effort/matrix.ts; the local renderer uses React lifecycle and native canvas.
+- src/client/EffortName.tsx — directional two-layer name-transition concept from effort/name-swap.ts.
+- src/client/detent.ts — the DETENT = 0.8 graded transfer curve.
+- src/client/effortLadder.ts — the reasoning-effort strength ordering and the
+  slot-preserving order.
+
+No Sodium engine, upstream theme stylesheet, private fonts, character assets or
+the complete upstream animation engine are included. The pixel-field choreography
+is adapted to a small local canvas renderer with its own lifecycle and timing.
+
+MIT License
+
+Copyright (c) 2026 Nwflower
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
