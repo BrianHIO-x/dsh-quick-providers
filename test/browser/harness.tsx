@@ -213,6 +213,7 @@ interface MountOptions {
   dark?: boolean
   subagent?: boolean
   team?: boolean
+  strictCordis?: boolean
 }
 
 interface HarnessState {
@@ -347,7 +348,7 @@ function createSlotsFacade(core: SlotCore): { register: SlotCore['register']; in
   } as unknown as { register: SlotCore['register']; inject: (key: string, callback: () => (() => void) | void) => () => void }
 }
 
-function applyPlugin(directory: ReturnType<typeof createFakeDirectory>, access: Store<boolean>, subagent: boolean, team: Store<TeamModeState | null> | null): SlotCore {
+function applyPlugin(directory: ReturnType<typeof createFakeDirectory>, access: Store<boolean>, subagent: boolean, team: Store<TeamModeState | null> | null, strictCordis = false): SlotCore {
   const core = new SlotCore()
   harness.core = core
   harness.effects = []
@@ -382,13 +383,20 @@ function applyPlugin(directory: ReturnType<typeof createFakeDirectory>, access: 
       return dispose
     },
   }
-  const ctx = {
+  const baseServices: Record<string, unknown> = {
     effect: (callback: () => (() => void) | void) => {
       const cleanup = callback()
       if (typeof cleanup === 'function') harness.effects.push(cleanup)
       return () => {}
     },
     slots,
+    get: (name: string) => {
+      const [ns, sub] = name.split('.')
+      if (ns !== undefined && sub !== undefined && baseServices[ns] && typeof baseServices[ns] === 'object') {
+        return (baseServices[ns] as Record<string, unknown>)[sub]
+      }
+      return baseServices[name]
+    },
     modelDirectories: { directoryFor: () => directory },
     sessions: {
       subagentAddress: () => subagent ? {} as never : undefined,
@@ -401,10 +409,10 @@ function applyPlugin(directory: ReturnType<typeof createFakeDirectory>, access: 
         subscribe: team?.subscribe ?? (() => () => {}),
       },
     },
-    remote: team === null ? undefined : {
+    remote: {
       agentTeams: {
         setEnabled: async (_sessionId: string, enabled: boolean) => {
-          team.set({ enabled })
+          if (team !== null) team.set({ enabled })
           return { ok: true as const, value: undefined }
         },
       },
@@ -413,7 +421,32 @@ function applyPlugin(directory: ReturnType<typeof createFakeDirectory>, access: 
       source: () => ({ getSnapshot: () => access.getSnapshot(), subscribe: access.subscribe }),
     },
   }
-  applyClient(ctx as never)
+  // Cordis contexts reject property access on services/namespaces absent from
+  // the plugin's declared inject list (ctx.get() is the non-declaring lookup).
+  const strictCtx = strictCordis
+    ? new Proxy(baseServices, {
+        get(target, prop, receiver) {
+          if (typeof prop === 'string' && ['effect', 'slots', 'get'].includes(prop)) {
+            return Reflect.get(target, prop, receiver)
+          }
+          if (typeof prop === 'string' && prop !== 'get' && !(pluginInject as readonly string[]).includes(prop)) {
+            throw new Error('cannot get property "' + prop + '" without inject')
+          }
+  if (prop === 'remote' && baseServices.remote !== undefined) {
+            return new Proxy(baseServices.remote as Record<string, unknown>, {
+              get(remoteTarget, nsProp, nsReceiver) {
+                if (typeof nsProp === 'string' && !(pluginInject as readonly string[]).includes('remote.' + nsProp)) {
+                  throw new Error('cannot get property "remote.' + nsProp + '" without inject')
+                }
+                return Reflect.get(remoteTarget, nsProp, nsReceiver)
+              },
+            })
+          }
+          return Reflect.get(target, prop, receiver)
+        },
+      })
+    : baseServices
+  applyClient(strictCtx as never)
   return core
 }
 
@@ -534,7 +567,7 @@ function mount(options: MountOptions = {}): void {
   style.textContent = HOST_CSS
   document.head.append(style)
 
-  applyPlugin(directory, access, options.subagent === true, harness.team)
+  applyPlugin(directory, access, options.subagent === true, harness.team, options.strictCordis === true)
   renderSeat()
 }
 

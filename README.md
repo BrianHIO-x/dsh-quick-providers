@@ -1,4 +1,6 @@
-# dsh-quick-providers 0.3.1
+# dsh-quick-providers 0.3.2
+
+0.3.2：根治在 DSH 0.3 中模型菜单仍显示原生控件的问题。原因为可选 Team Remote 使用了 `ctx.remote.agentTeams` 访问，在未单独声明 `remote.agentTeams` 依赖时触发 Cordis 命名空间权限异常，导致座位 entry 被宿主标记 abdicated 并回退到原生菜单。现改用非声明式 `ctx.get('remote.agentTeams')` 可选查询，并新增模拟 Cordis 命名空间权限代理的回归测试。
 
 0.3.1：修复在 DSH 0.3.0-rc.4 中仍显示原生模型菜单的问题。插件不再在注入阶段调用旧版 remoteAccess source，改由座位的 useAccess 和 Host 侧最终鉴权负责，确保自定义座位能正常注册。
 
@@ -111,7 +113,7 @@
 
 ### 预构建 tarball
 
-    dsh plugin --profile <profile> add ./release/dsh-quick-providers-0.3.1.tgz
+    dsh plugin --profile <profile> add ./release/dsh-quick-providers-0.3.2.tgz
 
 请使用当前 Desktop 自带的 dsh 命令及对应 profile；不要用另一份全局 dsh 管理 Desktop 的 profile。
 0.1.0、0.1.1 与 0.2.0 的 tarball 仍保留在 release/。
@@ -189,13 +191,13 @@
 
 ## 打包产物
 
-    release/dsh-quick-providers-0.3.1.tgz
-    release/dsh-quick-providers-0.3.1.tgz.sha256
+    release/dsh-quick-providers-0.3.2.tgz
+    release/dsh-quick-providers-0.3.2.tgz.sha256
 
 tarball 只包含 lib/、cordis.patch.yml、README.md、LICENSE 与 package.json；
 src/、test/、scripts/、tools/ 不进入发布包。校验：
 
-    certutil -hashfile release/dsh-quick-providers-0.3.1.tgz SHA256
+    certutil -hashfile release/dsh-quick-providers-0.3.2.tgz SHA256
 
 ## 已知限制
 

@@ -28,7 +28,7 @@ import { QUICK_PROVIDERS_CSS } from './styles.ts'
 import type { SelectOutcome, TeamModeState } from './types.ts'
 
 /** Cordis services required by this client plugin. */
-export const inject = ['slots', 'modelDirectories', 'sessions', 'remote']
+export const inject = ['slots', 'modelDirectories', 'sessions']
 
 /**
  * Install the style element and take over the composer model seat for every
@@ -70,7 +70,15 @@ export function apply(ctx: Context): void {
         },
         subscribe: (listener: () => void): (() => void) => sessionList?.subscribe?.(listener) ?? (() => {}),
       }
-      const remoteTeams = (ctx as unknown as { remote?: { agentTeams?: { setEnabled?: (id: string, enabled: boolean) => Promise<{ ok: true; value?: void } | { ok: false; error: { code: string; message: string } }> } } }).remote?.agentTeams
+      // Optional Team Remote namespace: ctx.remote.agentTeams throws unless
+      // 'remote.agentTeams' is a declared Cordis inject, while ctx.get() is the
+      // non-declaring lookup and returns undefined when Team is not mounted.
+      let remoteTeams: { setEnabled?: (id: string, enabled: boolean) => Promise<{ ok: true; value?: void } | { ok: false; error: { code: string; message: string } }> } | undefined
+      try {
+        remoteTeams = ctx.get('remote.agentTeams') as typeof remoteTeams
+      } catch {
+        remoteTeams = undefined
+      }
       return {
         available,
         directory: directory.store,

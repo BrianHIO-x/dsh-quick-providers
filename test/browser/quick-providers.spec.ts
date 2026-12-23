@@ -157,6 +157,14 @@ test('shows and toggles the official multi-agent Team mode when its projection e
   await expect(team).toContainText('开启')
 })
 
+test('resolves optional Team Remote under Cordis namespace access checks and wins the slot', async ({ page }) => {
+  await setup(page, { groups: groups(), current: CURRENT, team: true, strictCordis: true })
+  await expect(page.locator('.dsh-qp-root')).toHaveCount(1)
+  await page.locator('.dsh-qp-model-btn').click()
+  await page.locator('.dsh-qp-team-row').click()
+  await expect(page.locator('.dsh-qp-team-row')).toHaveAttribute('aria-checked', 'true')
+})
+
 test('does not show a multi-agent row when the official Team service is absent', async ({ page }) => {
   await setup(page, { groups: groups(), current: CURRENT })
   await page.locator('.dsh-qp-model-btn').click()

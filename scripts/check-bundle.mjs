@@ -48,6 +48,6 @@ const exports = record.factory((id) => {
 })
 
 assert.equal(typeof exports.apply, 'function', 'bundle must export apply')
-assert.deepEqual(Array.from(exports.inject), ['slots', 'modelDirectories', 'sessions', 'remote'])
+assert.deepEqual(Array.from(exports.inject), ['slots', 'modelDirectories', 'sessions'])
 assert.deepEqual([...new Set(required)].sort(), ['react', 'react-dom', 'react/jsx-runtime'])
 console.log('bundle check: 1 factory (dsh-quick-providers), exports apply/inject, externals ' + [...new Set(required)].sort().join(', '))

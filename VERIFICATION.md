@@ -1,3 +1,21 @@
+# 0.3.2 验证记录
+
+## 根因（已在活动 Desktop 窗口实测定位）
+
+- 插件 Host 行一直 active，client.js 请求返回 200 且包含最新代码，样式也已注入，但 `entriesOf` 中存在 ModelSeat（priority -100）而 `entriesOfSlot` 只返回原生 ModelSelect——即 entry 因异常被宿主 `abdicated`。
+- 在活动窗口离屏调用 `entry.inject(sessionId)` 抓到原始异常：`Error: cannot get property "remote.agentTeams" without inject`（`src/client/index.tsx` 的 `ctx.remote?.agentTeams`）。Cordis 0.3 对 `ctx.remote` 子命名空间有独立 inject 检查，仅声明 `remote` 不够。
+- 修复：改用非声明式可选查询 `ctx.get('remote.agentTeams')`（已在活动窗口实测返回带 `setEnabled` 的命名空间且不抛错），顶层 inject 收敛为 `slots`、`modelDirectories`、`sessions`。
+
+## 验证
+
+- 新增模拟 Cordis 命名空间权限代理的回归测试，先稳定复现一字不差的报错（红），修复后通过（绿）。
+- 类型检查、24 项单测、39 项浏览器测试全部通过。
+- **活动 Desktop 真实窗口验证**：加载 0.3.2 后，`conversation.input.model` 的 `data-plugin` 为 `dsh-quick-providers`，`.dsh-qp-root` 数量为 1；展开模型卡可见模型列表、简介和「多智能体协作」开关（`aria-checked="false"` 与真实 Team 状态一致、未禁用），验证后恢复菜单关闭状态，未改动模型或 Team 设置。实机局部截图：`release/preview-0.3.2-live-menu.png`。
+- 临时本地调试通道已关闭（9229 不再监听）。
+- 安装包：`release/dsh-quick-providers-0.3.2.tgz`，32125 字节，SHA256 `58c4c4ab9a7830b94ac3eb9726f2be695822f0467b3753e9a4a67c88785b561a`。
+
+---
+
 # 0.3.0 验证记录
 
 - 已接入 DSH 官方 Agent Team 模式：当当前 Session 存在 `agentTeam` projection 时，模型菜单显示“多智能体协作”开关；写入调用 `remote.agentTeams.setEnabled`，Team 服务缺失或子智能体会话时隐藏。未创建自定义 Agent、未写入自定义 Session 事件。
