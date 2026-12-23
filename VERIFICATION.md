@@ -1,3 +1,13 @@
+# 0.3.4 验证记录
+
+- 修复 Team 开启时副文案变长，在 `width: max-content` 卡片中撑宽 UI 的问题。
+- 副文案固定为「通过共享任务板协调多个智能体」不再随状态改变；开关轨道 `flex: 0 0 38px` 固定，行加 `box-sizing: border-box` 与 `overflow: hidden`，文本区 `flex: 1 1 0; min-width: 0`，常态光晕收在 8px 内边距内。
+- 回归测试对比初始关闭、切换开启并等过渡结束、切回关闭三种状态的卡片宽高，结果完全一致且文案不变。
+- 类型检查、24 项单测、38 项浏览器测试全部通过。已通过 plugin_manager 在当前 profile 重新加载 0.3.4（`application: applied`）。
+- 安装包：`release/dsh-quick-providers-0.3.4.tgz`，31092 字节，SHA256 `efd41069f72e7848c9db13fe13e74ae1930c435e8fc3c075232db11d2990079d`。
+
+---
+
 # 0.3.3 验证记录
 
 ## 最终验证结果

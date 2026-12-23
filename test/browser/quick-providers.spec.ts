@@ -112,24 +112,35 @@ test('both menus omit model descriptions and make no public catalog requests', a
   expect(publicRequests).toBe(0)
 })
 
-test('shows and toggles the official multi-agent Team mode when its projection exists', async ({ page }) => {
+test('shows and toggles the Team switch with identical card size in every state', async ({ page }) => {
   await setup(page, { groups: groups(), current: CURRENT, team: true })
   await page.locator('.dsh-qp-model-btn').click()
+  const card = page.locator('.dsh-qp-model-pop')
   const team = page.locator('.dsh-qp-team-row')
+  const sizeOf = async () => {
+    const box = (await card.boundingBox())!
+    return { width: Math.round(box.width * 100) / 100, height: Math.round(box.height * 100) / 100 }
+  }
+  const offSize = await sizeOf()
+  const offDesc = await team.locator('.dsh-qp-row-desc').innerText()
   await expect(team).toHaveAttribute('aria-checked', 'false')
-  await expect(team).toContainText('多智能体协作')
   await expect(team.locator('.dsh-qp-team-switch')).toHaveAttribute('data-on', 'false')
   await team.click()
-  // Optimistic feedback applies before async projection settle.
   await expect(team).toHaveAttribute('aria-checked', 'true')
   await expect(team.locator('.dsh-qp-team-switch')).toHaveAttribute('data-on', 'true')
   await expect(team.locator('.dsh-qp-team-switch')).toHaveAttribute('data-pulse', 'true')
   await expect(team.locator('.dsh-qp-team-chevron')).toHaveCount(0)
   await expect.poll(async () => team.locator('.dsh-qp-team-knob').evaluate(el => getComputedStyle(el).transform)).not.toBe('none')
+  // Wait for the switch transition and pulse to settle, then compare card geometry.
+  await page.waitForTimeout(650)
+  expect(await sizeOf()).toEqual(offSize)
+  expect(await team.locator('.dsh-qp-row-desc').innerText()).toBe(offDesc)
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await team.click()
   await expect(team).toHaveAttribute('aria-checked', 'false')
   await expect(team.locator('.dsh-qp-team-switch')).toHaveAttribute('data-on', 'false')
+  await page.waitForTimeout(100)
+  expect(await sizeOf()).toEqual(offSize)
 })
 
 test('resolves optional Team Remote under Cordis namespace access checks and wins the slot', async ({ page }) => {

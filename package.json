@@ -1,6 +1,6 @@
 {
   "name": "dsh-quick-providers",
-  "version": "0.3.3",
+  "version": "0.3.4",
   "description": "Claude 风格模型座位：替换 DSH 输入区右下角的模型选择器，并在同一座位切换模型与推理等级",
   "type": "module",
   "main": "./lib/index.js",

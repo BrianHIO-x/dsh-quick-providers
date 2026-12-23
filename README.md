@@ -1,4 +1,6 @@
-# dsh-quick-providers 0.3.3
+# dsh-quick-providers 0.3.4
+
+0.3.4：修复「多智能体协作」开启时副文案变长导致菜单卡片宽度变大几像素的问题。副文案固定为同一字符串、开关宽度固定（38px）、文本区限制宽度不撑卡，外发光收在行内边距内；开启/关闭前后卡片宽高完全一致。
 
 0.3.3：按使用反馈移除模型名下方的简介文字，模型行恢复 27px 紧凑单行，不再请求外部公开模型目录。「多智能体协作」改为真正的滑钮开关：去掉误导性的右箭头，点击立即滑钮切换并带紫色高亮与脉冲反馈，乐观状态即时响应、失败回滚，开启状态行底色常驻淡紫。
 
@@ -114,7 +116,7 @@
 
 ### 预构建 tarball
 
-    dsh plugin --profile <profile> add ./release/dsh-quick-providers-0.3.3.tgz
+    dsh plugin --profile <profile> add ./release/dsh-quick-providers-0.3.4.tgz
 
 请使用当前 Desktop 自带的 dsh 命令及对应 profile；不要用另一份全局 dsh 管理 Desktop 的 profile。
 0.1.0、0.1.1 与 0.2.0 的 tarball 仍保留在 release/。
@@ -192,13 +194,13 @@
 
 ## 打包产物
 
-    release/dsh-quick-providers-0.3.3.tgz
-    release/dsh-quick-providers-0.3.3.tgz.sha256
+    release/dsh-quick-providers-0.3.4.tgz
+    release/dsh-quick-providers-0.3.4.tgz.sha256
 
 tarball 只包含 lib/、cordis.patch.yml、README.md、LICENSE 与 package.json；
 src/、test/、scripts/、tools/ 不进入发布包。校验：
 
-    certutil -hashfile release/dsh-quick-providers-0.3.3.tgz SHA256
+    certutil -hashfile release/dsh-quick-providers-0.3.4.tgz SHA256
 
 ## 已知限制
 

@@ -707,7 +707,7 @@ export function ModelSeat(props: ModelSeatProps): JSX.Element | null {
         >
           <span className="dsh-qp-row-main">
             <span className="dsh-qp-row-name">多智能体协作</span>
-            <span className="dsh-qp-row-desc">{displayedTeamOn ? '已开启智能体团队，可分工协作共享任务' : '开启后多个智能体可分工协作共享任务'}</span>
+            <span className="dsh-qp-row-desc">{'通过共享任务板协调多个智能体'}</span>
           </span>
           <span key={teamPulse} className="dsh-qp-team-switch" data-on={displayedTeamOn ? 'true' : 'false'} data-pulse={teamPulse > 0 ? 'true' : undefined} aria-hidden="true">
             <span className="dsh-qp-team-knob" />

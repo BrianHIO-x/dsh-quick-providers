@@ -326,6 +326,7 @@ export const QUICK_PROVIDERS_CSS = String.raw`
 
 .dsh-qp-team-row {
   appearance: none;
+  box-sizing: border-box;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -333,6 +334,7 @@ export const QUICK_PROVIDERS_CSS = String.raw`
   min-height: 40px;
   margin: 2px 0 0;
   padding: 5px 8px;
+  overflow: hidden;
   border: 0;
   border-radius: 8px;
   background: transparent;
@@ -374,9 +376,15 @@ export const QUICK_PROVIDERS_CSS = String.raw`
   cursor: default;
 }
 
+.dsh-qp-team-row .dsh-qp-row-main {
+  min-width: 0;
+  flex: 1 1 0;
+  overflow: hidden;
+}
+
 .dsh-qp-team-switch {
   position: relative;
-  flex: none;
+  flex: 0 0 38px;
   box-sizing: border-box;
   width: 38px;
   height: 22px;
@@ -389,7 +397,7 @@ export const QUICK_PROVIDERS_CSS = String.raw`
 .dsh-qp-team-switch[data-on='true'] {
   background: #8b6ef0;
   border-color: #a894ff;
-  box-shadow: 0 0 12px rgba(139, 110, 240, 0.55);
+  box-shadow: 0 0 6px rgba(139, 110, 240, 0.45);
 }
 
 .dsh-qp-team-knob {
@@ -414,8 +422,8 @@ export const QUICK_PROVIDERS_CSS = String.raw`
 }
 
 @keyframes dsh-qp-team-flash {
-  0% { box-shadow: 0 0 0 0 rgba(139, 110, 240, 0.75), 0 0 14px rgba(139, 110, 240, 0.6); }
-  100% { box-shadow: 0 0 0 10px rgba(139, 110, 240, 0), 0 0 12px rgba(139, 110, 240, 0.45); }
+  0% { box-shadow: 0 0 0 0 rgba(139, 110, 240, 0.7), 0 0 6px rgba(139, 110, 240, 0.45); }
+  100% { box-shadow: 0 0 0 5px rgba(139, 110, 240, 0), 0 0 6px rgba(139, 110, 240, 0.45); }
 }
 
 @media (prefers-reduced-motion: reduce) {
