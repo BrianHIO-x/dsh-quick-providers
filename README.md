@@ -1,4 +1,6 @@
-# dsh-quick-providers 0.3.0
+# dsh-quick-providers 0.3.1
+
+0.3.1：修复在 DSH 0.3.0-rc.4 中仍显示原生模型菜单的问题。插件不再在注入阶段调用旧版 remoteAccess source，改由座位的 useAccess 和 Host 侧最终鉴权负责，确保自定义座位能正常注册。
 
 0.3.0：接入 DSH 官方 Agent Team 模式。若当前 profile 挂载了 `@deepseek-ai/dsh-agent-team`，模型菜单会显示“多智能体协作”，可直接开启或关闭；状态写回官方 Team projection，不复制或伪造 subagent。未挂载 Team 服务时该行自动隐藏。
 
@@ -109,7 +111,7 @@
 
 ### 预构建 tarball
 
-    dsh plugin --profile <profile> add ./release/dsh-quick-providers-0.3.0.tgz
+    dsh plugin --profile <profile> add ./release/dsh-quick-providers-0.3.1.tgz
 
 请使用当前 Desktop 自带的 dsh 命令及对应 profile；不要用另一份全局 dsh 管理 Desktop 的 profile。
 0.1.0、0.1.1 与 0.2.0 的 tarball 仍保留在 release/。
@@ -187,13 +189,13 @@
 
 ## 打包产物
 
-    release/dsh-quick-providers-0.3.0.tgz
-    release/dsh-quick-providers-0.3.0.tgz.sha256
+    release/dsh-quick-providers-0.3.1.tgz
+    release/dsh-quick-providers-0.3.1.tgz.sha256
 
 tarball 只包含 lib/、cordis.patch.yml、README.md、LICENSE 与 package.json；
 src/、test/、scripts/、tools/ 不进入发布包。校验：
 
-    certutil -hashfile release/dsh-quick-providers-0.3.0.tgz SHA256
+    certutil -hashfile release/dsh-quick-providers-0.3.1.tgz SHA256
 
 ## 已知限制
 

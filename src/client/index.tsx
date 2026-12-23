@@ -28,7 +28,7 @@ import { QUICK_PROVIDERS_CSS } from './styles.ts'
 import type { SelectOutcome, TeamModeState } from './types.ts'
 
 /** Cordis services required by this client plugin. */
-export const inject = ['slots', 'modelDirectories', 'sessions', 'remoteAccess', 'remote']
+export const inject = ['slots', 'modelDirectories', 'sessions', 'remote']
 
 /**
  * Install the style element and take over the composer model seat for every
@@ -59,7 +59,6 @@ export function apply(ctx: Context): void {
       const directory = ctx.modelDirectories.directoryFor(sessionId)
       const available = ctx.sessions.subagentAddress(sessionId) === undefined
       // The same boolean source behind the Session-scope useAccess hook.
-      const access = ctx.remoteAccess.source('session', sessionId, 'session/selectModel')
       const sessionList = (ctx.sessions as unknown as { list?: {
         getSnapshot: () => { projectionsBySession?: Record<string, { values?: { agentTeam?: TeamModeState } }> }
         subscribe?: (listener: () => void) => () => void
@@ -82,18 +81,9 @@ export function apply(ctx: Context): void {
           })
         },
         select: async (selection): Promise<SelectOutcome> => {
-          // Re-check both availability and access at write time; a read-only
-          // Peer must never submit a model change even if a stale UI allowed it.
+          // The seat's useAccess hook gates the control, and the Host remains
+          // the final authorization check for every selectModel request.
           if (!available) return undefined
-          let canSelect = false
-          try {
-            canSelect = access.getSnapshot()
-          } catch {
-            canSelect = false
-          }
-          if (!canSelect) {
-            return { ok: false, error: { code: 'forbidden', message: '当前连接没有切换模型的权限' } }
-          }
           try {
             const result = await directory.select(selection)
             return result.ok
